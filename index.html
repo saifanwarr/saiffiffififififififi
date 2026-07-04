@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Proposal Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 100px;
+      background: #ffe6f2;
+      overflow: hidden;
+    }
+    h1 {
+      color: #d63384;
+    }
+    .btn {
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #yes {
+      background-color: #ff69b4;
+      color: white;
+    }
+    #no {
+      background-color: #f44336;
+      color: white;
+      position: absolute;
+    }
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      color: pink;
+      animation: fall 5s linear forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-50px); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Will you be mine? ❤️</h1>
+  <button id="yes" class="btn">Yes</button>
+  <button id="no" class="btn">No</button>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+
+    // Initial position for "No" button
+    noBtn.style.left = "50%";
+    noBtn.style.top = "50%";
+
+    // Move "No" button when hovered
+    noBtn.addEventListener("mouseover", () => {
+      const x = Math.floor(Math.random() * (window.innerWidth - noBtn.offsetWidth));
+      const y = Math.floor(Math.random() * (window.innerHeight - noBtn.offsetHeight));
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    });
+
+    // Action when "Yes" button is clicked
+    yesBtn.addEventListener("click", () => {
+      alert("Yay! 💖 She said YES!");
+      // Start raining hearts
+      setInterval(createHeart, 200);
+    });
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "💖";
+      document.body.appendChild(heart);
+
+      // Random horizontal position
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.top = "-50px";
+
+      // Remove after animation
+      setTimeout(() => {
+        heart.remove();
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
