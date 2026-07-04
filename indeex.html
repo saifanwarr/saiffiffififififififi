@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsHub</title>
+  <style>
+    /* Global Styles */
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      background: linear-gradient(135deg, #000000, #333333);
+      color: #fff;
+      padding: 30px 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    header h1 {
+      display: inline-block;
+      background-color: #000;
+      color: #fff;
+      padding: 12px 25px;
+      border-radius: 10px;
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin-top: 12px;
+      font-size: 18px;
+      color: #ddd;
+    }
+
+    .toggle-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 20px;
+      background-color: #007bff;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* Search Section */
+    .search-section {
+      text-align: center;
+      margin: 25px;
+    }
+
+    #searchInput {
+      width: 70%;
+      padding: 12px;
+      border-radius: 30px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    #searchInput:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 8px rgba(0,123,255,0.3);
+    }
+
+    .categories {
+      margin-top: 20px;
+    }
+
+    .category {
+      margin: 5px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 25px;
+      background-color: #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: background-color 0.3s, transform 0.2s;
+      font-size: 14px;
+    }
+
+    .category:hover {
+      transform: translateY(-2px);
+    }
+
+    .category.active {
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    /* News Cards */
+    .news-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 25px;
+      padding: 30px;
+    }
+
+    .news-card {
+      background-color: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .news-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    .news-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .news-card .content {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .news-card h3 {
+      font-size: 20px;
+      margin: 10px 0;
+      color: #333;
+    }
+
+    .news-card p {
+      font-size: 15px;
+      color: #555;
+      line-height: 1.4;
+      flex-grow: 1;
+    }
+
+    .news-card a {
+      display: inline-block;
+      margin-top: 12px;
+      color: #007bff;
+      text-decoration: none;
+      font-weight: bold;
+      align-self: flex-start;
+    }
+
+    .news-card a:hover {
+      text-decoration: underline;
+    }
+
+    /* Dark Mode */
+    body.dark {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+
+    body.dark header {
+      background: linear-gradient(135deg, #1f1f1f, #333333);
+    }
+
+    body.dark header h1 {
+      background-color: #fff;
+      color: #000;
+    }
+
+    body.dark header p {
+      color: #bbb;
+    }
+
+    body.dark .category {
+      background-color: #1f1f1f;
+      color: #e0e0e0;
+    }
+
+    body.dark .category.active {
+      background-color: #007bff;
+      color: #fff;
+    }
+
+    body.dark .news-card {
+      background-color: #1f1f1f;
+      color: #e0e0e0;
+    }
+
+    body.dark .news-card h3 {
+      color: #fff;
+    }
+
+    body.dark .news-card p {
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NewsHub</h1>
+    <p>Your one‑stop destination for daily news</p>
+    <button class="toggle-btn" id="toggleTheme">🌙 Dark Mode</button>
+  </header>
+
+  <section class="search-section">
+    <input type="text" id="searchInput" placeholder="Search news and press Enter..." />
+    <div class="categories">
+      <button class="category active" data-category="general">General</button>
+      <button class="category" data-category="business">Business</button>
+      <button class="category" data-category="entertainment">Entertainment</button>
+      <button class="category" data-category="health">Health</button>
+      <button class="category" data-category="science">Science</button>
+      <button class="category" data-category="sports">Sports</button>
+      <button class="category" data-category="technology">Technology</button>
+    </div>
+  </section>
+
+  <section id="newsContainer" class="news-container"></section>
+
+  <script>
+    // Configured for GNews API (safe for browser environments)
+    const API_KEY = "8c18cdc8ebd8cd1d38971d341e8163d8";
+    const BASE_URL = "https://gnews.io/api/v4";
+    
+    // Clean fallback photo asset
+    const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=500&auto=format&fit=crop&q=60";
+    
+    const newsContainer = document.getElementById("newsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const categoryButtons = document.querySelectorAll(".category");
+    const toggleBtn = document.getElementById("toggleTheme");
+
+    async function fetchNews(category = "general", query = "") {
+      newsContainer.innerHTML = "<p>Loading news...</p>";
+      
+      let url = `${BASE_URL}/top-headlines?category=${category}&lang=en&country=us&apikey=${API_KEY}`;
+      
+      if (query.trim() !== "") {
+        url = `${BASE_URL}/search?q=${encodeURIComponent(query)}&lang=en&country=us&apikey=${API_KEY}`;
+      }
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`API error! Status: ${response.status}`);
+        }
+        const data = await response.json();
+        displayNews(data.articles);
+      } catch (error) {
+        console.error("Failed to fetch news:", error);
+        newsContainer.innerHTML = "<p>Error loading news. Please try again later.</p>";
+      }
+    }
+
+    function displayNews(articles) {
+      newsContainer.innerHTML = "";
+      if (!articles || articles.length === 0) {
+        newsContainer.innerHTML = "<p>No news found.</p>";
+        return;
+      }
+
+      articles.forEach(article => {
+        const card = document.createElement("div");
+        card.classList.add("news-card");
+        
+        const imageUrl = article.image || FALLBACK_IMAGE;
+        
+        card.innerHTML = `
+          <img src="${imageUrl}" 
+               alt="News Image" 
+               onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';">
+          <div class="content">
+            <h3>${article.title}</h3>
+            <p>${article.description || "No description available."}</p>
+            <a href="${article.url}" target="_blank">Read more</a>
+          </div>
+        `;
+        newsContainer.appendChild(card);
+      });
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        categoryButtons.forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        searchInput.value = ""; 
+        fetchNews(button.dataset.category);
+      });
+    });
+
+    searchInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        const query = searchInput.value;
+        categoryButtons.forEach(btn => btn.classList.remove("active"));
+        fetchNews("", query);
+      }
+    });
+
+    // Theme Toggle
+    toggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      if (document.body.classList.contains("dark")) {
+        toggleBtn.textContent = "☀️ Light Mode";
+      } else {
+        toggleBtn.textContent = "🌙 Dark Mode";
+      }
+    });
+
+    // Default initial load
+    fetchNews();
+  </script>
+</body>
+</html>

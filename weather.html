@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 1s ease;
+      color: white;
+      text-align: center;
+    }
+
+    .weather-box {
+      background: rgba(0,0,0,0.5);
+      padding: 20px;
+      border-radius: 10px;
+      z-index: 10;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #0078D7;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: moveClouds 60s linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .cloud::before {
+      width: 60px; height: 60px;
+      top: -20px; left: 10px;
+    }
+    .cloud::after {
+      width: 80px; height: 80px;
+      top: -30px; left: 40px;
+    }
+    @keyframes moveClouds {
+      from { left: -200px; }
+      to { left: 100vw; }
+    }
+
+    /* Raindrops */
+    .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 15px;
+      background: #00f;
+      top: -20px;
+      animation: fall 2s linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(100vh); }
+    }
+
+    /* Snowflakes */
+    .snowflake {
+      position: absolute;
+      color: white;
+      font-size: 1em;
+      top: -10px;
+      animation: snow 10s linear infinite;
+    }
+    @keyframes snow {
+      to { transform: translateY(100vh); }
+    }
+
+    /* Sun */
+    .sun {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: yellow;
+      border-radius: 50%;
+      top: 50px;
+      right: 50px;
+      box-shadow: 0 0 50px 20px rgba(255,255,0,0.6);
+      animation: pulse 3s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-box">
+    <h1>Weather App</h1>
+    <input type="text" id="locationInput" placeholder="Enter location">
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="weatherResult"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const location = document.getElementById("locationInput").value;
+      if (!location) {
+        alert("Please enter a location");
+        return;
+      }
+
+      const apiKey = "c5dd49a206b6442aae092931261204";
+      const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=yes`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const temp = data.current.temp_c;
+        const condition = data.current.condition.text;
+
+        document.getElementById("weatherResult").innerHTML = `
+          <h2>${data.location.name}, ${data.location.country}</h2>
+          <p>Temperature: ${temp} °C</p>
+          <p>Condition: ${condition}</p>
+        `;
+
+        changeBackground(condition, temp);
+      } catch (error) {
+        alert("Could not fetch weather data. Please try again.");
+      }
+    }
+
+    function changeBackground(condition, temp) {
+      document.body.style.background = "linear-gradient(to top, #283e51, #485563)";
+      clearEffects();
+
+      if (condition.toLowerCase().includes("rain")) {
+        addRaindrops();
+        addClouds();
+      } else if (condition.toLowerCase().includes("cloud")) {
+        addClouds();
+      } else if (condition.toLowerCase().includes("sun") || condition.toLowerCase().includes("clear")) {
+        document.body.style.background = "linear-gradient(to top, #87CEEB, #fbc2eb)";
+        addSun();
+        addClouds();
+      }
+
+      if (temp <= 5) {
+        document.body.style.background = "linear-gradient(to top, #83a4d4, #b6fbff)";
+        addSnowflakes();
+        addClouds();
+      } else if (temp >= 30) {
+        document.body.style.background = "linear-gradient(to top, #ff512f, #dd2476)";
+      }
+    }
+
+    function addClouds() {
+      for (let i = 0; i < 3; i++) {
+        const cloud = document.createElement("div");
+        cloud.className = "cloud";
+        cloud.style.width = "100px";
+        cloud.style.height = "50px";
+        cloud.style.top = `${50 + i*100}px`;
+        cloud.style.left = `${-200 - i*100}px`;
+        document.body.appendChild(cloud);
+      }
+    }
+
+    function addRaindrops() {
+      for (let i = 0; i < 50; i++) {
+        const drop = document.createElement("div");
+        drop.className = "raindrop";
+        drop.style.left = `${Math.random() * window.innerWidth}px`;
+        drop.style.animationDelay = `${Math.random() * 2}s`;
+        document.body.appendChild(drop);
+      }
+    }
+
+    function addSnowflakes() {
+      for (let i = 0; i < 30; i++) {
+        const snow = document.createElement("div");
+        snow.className = "snowflake";
+        snow.innerHTML = "❄";
+        snow.style.left = `${Math.random() * window.innerWidth}px`;
+        snow.style.fontSize = `${Math.random() * 20 + 10}px`;
+        snow.style.animationDuration = `${Math.random() * 5 + 5}s`;
+        document.body.appendChild(snow);
+      }
+    }
+
+    function addSun() {
+      const sun = document.createElement("div");
+      sun.className = "sun";
+      document.body.appendChild(sun);
+    }
+
+    function clearEffects() {
+      document.querySelectorAll(".cloud, .raindrop, .snowflake, .sun").forEach(el => el.remove());
+    }
+  </script>
+</body>
+</html>
+
